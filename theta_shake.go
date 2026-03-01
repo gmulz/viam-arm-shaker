@@ -40,10 +40,11 @@ type Config struct {
 		If your model does not need a config, replace *Config in the init
 		function with resource.NoNativeConfig
 	*/
-	Arm    string  `json:"arm"`
-	Theta  float64 `json:"theta"`
-	Joint  *int    `json:"joint,omitempty"`
-	Shakes *int    `json:"shakes,omitempty"`
+	Arm    string                 `json:"arm"`
+	Theta  float64                `json:"theta"`
+	Joint  *int                   `json:"joint,omitempty"`
+	Shakes *int                   `json:"shakes,omitempty"`
+	Extra  map[string]interface{} `json:"extra_move_args,omitempty"`
 }
 
 // Validate ensures all parts of the config are valid and important fields exist.
@@ -79,6 +80,7 @@ type armShakerService struct {
 	theta     float64
 	joint     int
 	numShakes int
+	extra     map[string]interface{}
 }
 
 func newArmShakerService(ctx context.Context, deps resource.Dependencies, rawConf resource.Config, logger logging.Logger) (resource.Resource, error) {
@@ -121,6 +123,11 @@ func NewService(ctx context.Context, deps resource.Dependencies, name resource.N
 		numShakes = *shakesConfig
 	}
 
+	extra := conf.Extra
+	if extra == nil {
+		extra = map[string]interface{}{}
+	}
+
 	s := &armShakerService{
 		name:       name,
 		logger:     logger,
@@ -131,6 +138,7 @@ func NewService(ctx context.Context, deps resource.Dependencies, name resource.N
 		theta:      math.Pi * thetaConfig / 180,
 		joint:      *jointConfig,
 		numShakes:  numShakes,
+		extra:      extra,
 	}
 	return s, nil
 }
@@ -148,13 +156,6 @@ func (s *armShakerService) DoCommand(ctx context.Context, cmd map[string]interfa
 }
 
 func (s *armShakerService) thetaShake(ctx context.Context) error {
-	// crank to max speed
-	extra := map[string]interface{}{
-		"speed_d":        180,
-		"acceleration_d": 1145,
-		"interpolate":    false,
-	}
-	// get current joint positions
 	initialPosition, err := s.arm.JointPositions(ctx, map[string]interface{}{})
 	if err != nil {
 		return err
@@ -172,12 +173,12 @@ func (s *armShakerService) thetaShake(ctx context.Context) error {
 	// shake
 	for i := 0; i < s.numShakes; i++ {
 		if i%2 == 0 {
-			err := s.arm.MoveToJointPositions(ctx, shakePosition1, extra)
+			err := s.arm.MoveToJointPositions(ctx, shakePosition1, s.extra)
 			if err != nil {
 				return err
 			}
 		} else {
-			err := s.arm.MoveToJointPositions(ctx, shakePosition2, extra)
+			err := s.arm.MoveToJointPositions(ctx, shakePosition2, s.extra)
 			if err != nil {
 				return err
 			}
@@ -185,7 +186,7 @@ func (s *armShakerService) thetaShake(ctx context.Context) error {
 	}
 
 	// move to the target position
-	err = s.arm.MoveToJointPositions(ctx, initialPosition, extra)
+	err = s.arm.MoveToJointPositions(ctx, initialPosition, s.extra)
 	if err != nil {
 		return err
 	}
