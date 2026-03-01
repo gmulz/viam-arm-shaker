@@ -2,7 +2,7 @@
   "$schema": "https://dl.viam.dev/module.schema.json",
   "module_id": "grant-dev:arm-shaker",
   "visibility": "public",
-  "url": "",
+  "url": "https://github.com/gmulz/viam-arm-shaker",
   "description": "Modular generic service: service",
   "applications": null,
   "markdown_link": "README.md",
