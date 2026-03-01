@@ -3,7 +3,7 @@
   "module_id": "grant-dev:arm-shaker",
   "visibility": "public",
   "url": "https://github.com/gmulz/viam-arm-shaker",
-  "description": "Modular generic service: service",
+  "description": "A generic service that makes robot arms shake by oscillating joints",
   "applications": null,
   "markdown_link": "README.md",
   "entrypoint": "bin/arm-shaker",
@@ -12,8 +12,8 @@
     {
       "api": "rdk:service:generic",
       "model": "grant-dev:arm-shaker:theta-shake-service",
-      "short_description": "Provide a short (100 characters or less) description of this model here",
-      "markdown_link": "README.md#model-grant-devarm-shakertheta-shake-service"
+      "short_description": "Makes robot arms shake by oscillating a joint by a configurable theta angle",
+      "markdown_link": "grant-dev_arm-shaker_service.md"
     }
   ],
   "build": {
